@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+:root {
+    color-scheme: light;
+    font-family: Inter, Poppins, system-ui, sans-serif;
+    background: #F6F4EE;
+    color: #1B1F23;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    background: #151D1A;
+    color: #E8EEE9;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background-color: #F6F4EE;
+    color: #1B1F23;
+    font-family: Inter, Poppins, system-ui, sans-serif;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+h1,
+h2,
+h3 {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.theme-toggle {
+    flex-shrink: 0;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid #CFCABA;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #1B1F23;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+}
+
+.theme-toggle:hover {
+    border-color: #1F6F5C;
+}
+
+/* Dark theme: keep the same Vocab layout and green accent, change surfaces and text. */
+:root[data-theme="dark"] body {
+    background: #151D1A;
+    color: #E8EEE9;
+}
+
+:root[data-theme="dark"] [class~="bg-[#F6F4EE]"],
+:root[data-theme="dark"] [class~="bg-[#F5F5ED]"] {
+    background-color: #151D1A !important;
+}
+
+:root[data-theme="dark"] [class~="bg-white"],
+:root[data-theme="dark"] [class~="bg-[#FFFFFF]"] {
+    background-color: #202B26 !important;
+}
+
+:root[data-theme="dark"] [class~="bg-[#EFE9DC]"] {
+    background-color: #2B3932 !important;
+}
+
+:root[data-theme="dark"] [class~="bg-[#E3EFEA]"] {
+    background-color: #263F35 !important;
+}
+
+:root[data-theme="dark"] [class~="text-[#1B1F23]"],
+:root[data-theme="dark"] [class~="text-black"] {
+    color: #E8EEE9 !important;
+}
+
+:root[data-theme="dark"] [class~="text-[#4A4F55]"] {
+    color: #B8C5BD !important;
+}
+
+:root[data-theme="dark"] [class~="border-[#E3DFD3]"],
+:root[data-theme="dark"] [class~="border-[#CFCABA]"] {
+    border-color: #3A4A42 !important;
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+    background-color: #202B26;
+    color: #E8EEE9;
+    border-color: #3A4A42;
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+    color: #91A198;
+}
+
+:root[data-theme="dark"] .theme-toggle {
+    background: #202B26;
+    color: #F1D58A;
+    border-color: #3A4A42;
+}
+
+:root[data-theme="dark"] [class~="hover:bg-[#F6F4EE]"]:hover,
+:root[data-theme="dark"] [class~="hover:bg-[#EFE9DC]"]:hover {
+    background-color: #2B3932 !important;
+}
+
+button:not(:disabled),
+select {
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid #1F6F5C;
+    outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+    body {
+        padding-bottom: 56px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
+/* Dark: xato holatlari, yashil matn kontrasti, hover va audio */
+:root[data-theme="dark"] [class~="bg-red-50"] {
+    background-color: #3A2422 !important;
+}
+
+:root[data-theme="dark"] [class~="text-red-700"] {
+    color: #FFB4AB !important;
+}
+
+:root[data-theme="dark"] [class~="border-red-200"],
+:root[data-theme="dark"] [class~="border-red-300"] {
+    border-color: #7A3E39 !important;
+}
+
+:root[data-theme="dark"] [class~="text-[#1F6F5C]"] {
+    color: #6FC3A8 !important;
+}
+
+:root[data-theme="dark"] [class~="hover:border-[#1F6F5C]"]:hover {
+    border-color: #6FC3A8 !important;
+}
+
+:root[data-theme="dark"] audio {
+    color-scheme: dark;
+}
+
+/* Admin panel ichida ochiladigan foydalanuvchi sahifalari */
+.admin-embed .min-h-screen {
+    min-height: 0 !important;
+}
+
+.admin-embed [class*="pt-[104px]"] {
+    padding-top: 0 !important;
+}

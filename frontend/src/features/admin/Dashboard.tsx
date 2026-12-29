@@ -1,0 +1,41 @@
+import { useEffect, useState } from 'react';
+import axiosClient from '../api/axios';
+
+type DashboardData = {
+  users: { total: number; active: number; blocked: number };
+  content: { words: number; dictionaries: number; languages: number; meanings: number; translations: number; examples: number };
+  recentRegistrations: { id: number; username: string; first_name: string; last_name: string; created_at: string }[];
+  registrationsByDay: { day: string; total: number }[];
+  dictionaryBreakdown: { id: number; title: string; word_count: number; source_language: { title: string }; target_language: { title: string } }[];
+};
+const number = (value?: number) => new Intl.NumberFormat().format(value || 0);
+
+export default function Dashboard({ onNavigate }: { onNavigate: (section: string) => void }) {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    axiosClient.get('/admin/dashboard').then(res => setData(res.data?.data ?? res.data)).catch(err => setError(err.response?.data?.message || 'Dashboard ma’lumotlarini yuklab bo‘lmadi.')).finally(() => setLoading(false));
+  }, []);
+  const cards = data ? [
+    ['Total users', data.users.total, 'users'], ['Active users', data.users.active, 'users'], ['Words', data.content.words, 'words'], ['Dictionaries', data.content.dictionaries, 'dictionaries'],
+    ['Languages', data.content.languages, 'languages'], ['Meanings', data.content.meanings, 'meanings'], ['Translations', data.content.translations, 'translations'], ['Examples', data.content.examples, 'examples'],
+  ] as [string, number, string][] : [];
+  return <div className="space-y-6">
+    <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-semibold uppercase tracking-widest text-[#1F6F5C]">Overview</p><h2 className="mt-1 text-3xl font-semibold text-[#1B1F23]">Dashboard</h2><p className="mt-1 text-sm text-[#687078]">Platform overview and content health.</p></div><button onClick={() => { setLoading(true); axiosClient.get('/admin/dashboard').then(res => setData(res.data?.data ?? res.data)).catch(err => setError(err.response?.data?.message || 'Refresh failed')).finally(() => setLoading(false)); }} className="rounded-xl border border-[#CFCABA] bg-white px-4 py-2 text-sm">Refresh data</button></div>
+    {error && <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+    {loading ? <div className="rounded-2xl border border-[#E3DFD3] bg-white p-8 text-sm text-[#687078]">Loading dashboard…</div> : data && <>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{cards.map(([label, value, section]) => <button key={label} onClick={() => onNavigate(section)} className="rounded-2xl border border-[#E3DFD3] bg-white p-5 text-left transition hover:-translate-y-0.5 hover:border-[#1F6F5C]"><p className="text-sm text-[#687078]">{label}</p><p className="mt-2 text-3xl font-semibold tracking-tight text-[#1B1F23]">{number(value)}</p><p className="mt-3 text-xs font-medium text-[#1F6F5C]">View records →</p></button>)}</div>
+      <section className="rounded-2xl border border-[#E3DFD3] bg-white p-5"><div className="flex items-center justify-between"><h3 className="font-semibold text-[#1B1F23]">Daily registrations</h3><span className="text-xs text-[#687078]">Last 14 days</span></div><div className="mt-5 grid h-40 items-end gap-1 sm:gap-2" style={{ gridTemplateColumns: "repeat(14, minmax(0, 1fr))" }}>{data.registrationsByDay.map(item => { const max = Math.max(1, ...data.registrationsByDay.map(x => x.total)); const date = new Date(`${item.day}T12:00:00`); const height = item.total > 0 ? Math.max(8, Math.round(item.total / max * 112)) : 2; return <div key={item.day} className="flex h-full min-w-0 flex-col items-center justify-end gap-1"><span className="text-[10px] text-[#687078]">{item.total || ""}</span><div title={`${date.toLocaleDateString()}: ${item.total}`} className="w-full max-w-10 rounded-t-md bg-[#1F6F5C]" style={{ height: `${height}px` }} /><span className="whitespace-nowrap text-[8px] text-[#8A8D8F] sm:text-[9px]">{date.toLocaleDateString(undefined,{day:"numeric",month:"short"})}</span></div>; })}</div></section>
+      <div className="grid gap-5 xl:grid-cols-2">
+        <section className="rounded-2xl border border-[#E3DFD3] bg-white p-5"><div className="flex items-center justify-between"><h3 className="font-semibold text-[#1B1F23]">User accounts</h3><span className="text-xs text-[#687078]">Current totals</span></div><div className="mt-5 grid grid-cols-3 gap-3">{[['All users', data.users.total], ['Active', data.users.active], ['Blocked', data.users.blocked]].map(([label, value]) => <div key={label} className="rounded-xl bg-[#F6F4EE] p-4"><p className="text-xs text-[#687078]">{label}</p><p className="mt-2 text-2xl font-semibold text-[#1B1F23]">{number(Number(value))}</p></div>)}</div><div className="mt-5 h-3 overflow-hidden rounded-full bg-[#F0EEE8]"><div className="h-full rounded-full bg-[#1F6F5C]" style={{ width: `${data.users.total ? data.users.active / data.users.total * 100 : 0}%` }} /></div><p className="mt-2 text-xs text-[#687078]">{data.users.total ? Math.round(data.users.active / data.users.total * 100) : 0}% active accounts</p></section>
+        <section className="rounded-2xl border border-[#E3DFD3] bg-white p-5"><h3 className="font-semibold text-[#1B1F23]">Content distribution</h3><div className="mt-4 space-y-4">{[['Words', data.content.words], ['Meanings', data.content.meanings], ['Translations', data.content.translations], ['Examples', data.content.examples]].map(([label, value]) => <div key={label}><div className="mb-1 flex justify-between text-sm"><span className="text-[#4A4F55]">{label}</span><strong className="text-[#1B1F23]">{number(Number(value))}</strong></div><div className="h-2 overflow-hidden rounded-full bg-[#F0EEE8]"><div className="h-full rounded-full bg-[#1F6F5C]" style={{ width: `${Math.max(1, Number(value) / Math.max(1, ...Object.values(data.content)) * 100)}%` }} /></div></div>)}</div></section>
+      </div>
+      <div className="grid gap-5 xl:grid-cols-2">
+        <section className="rounded-2xl border border-[#E3DFD3] bg-white p-5"><h3 className="font-semibold text-[#1B1F23]">Dictionary coverage</h3><div className="mt-4 space-y-3">{data.dictionaryBreakdown.length ? data.dictionaryBreakdown.map(d => <div key={d.id} className="flex items-center justify-between gap-3 border-b border-[#F0EEE8] pb-3"><div className="min-w-0"><p className="truncate text-sm font-medium text-[#1B1F23]">{d.title}</p><p className="text-xs text-[#687078]">{d.source_language.title} → {d.target_language.title}</p></div><span className="shrink-0 rounded-lg bg-[#E3EFEA] px-3 py-1.5 text-sm font-semibold text-[#1F6F5C]">{number(d.word_count)} words</span></div>) : <p className="text-sm text-[#687078]">No dictionaries yet.</p>}</div></section>
+        <section className="rounded-2xl border border-[#E3DFD3] bg-white p-5"><h3 className="font-semibold text-[#1B1F23]">Recent registrations</h3><div className="mt-4 space-y-3">{data.recentRegistrations.length ? data.recentRegistrations.map(user => <div key={user.id} className="flex items-center justify-between gap-3 border-b border-[#F0EEE8] pb-3"><div><p className="text-sm font-medium text-[#1B1F23]">{user.first_name} {user.last_name}</p><p className="text-xs text-[#687078]">@{user.username}</p></div><time className="shrink-0 text-xs text-[#687078]">{new Date(user.created_at).toLocaleDateString()}</time></div>) : <p className="text-sm text-[#687078]">No registrations yet.</p>}</div></section>
+      </div>
+      <section className="rounded-2xl border border-[#E3DFD3] bg-white p-5"><h3 className="font-semibold text-[#1B1F23]">Quick actions</h3><div className="mt-4 flex flex-wrap gap-2">{[['Create word','words'],['Create dictionary','dictionaries'],['Add language','languages'],['Manage users','users'],['Manage roles','roles']].map(([label, key]) => <button key={key} onClick={() => onNavigate(key)} className="rounded-xl bg-[#1F6F5C] px-4 py-2.5 text-sm font-semibold text-white">{label}</button>)}</div></section>
+    </>}
+  </div>;
+}
